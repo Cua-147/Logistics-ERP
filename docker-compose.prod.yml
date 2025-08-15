@@ -1,0 +1,35 @@
+# Chạy triển khai
+version: '3.8'
+services:
+  db:
+    image: postgres:17
+    container_name: logistics_db_prod
+    environment:
+      - POSTGRES_USER=ad_logistics
+      - POSTGRES_PASSWORD=1111
+      - POSTGRES_DB=logistics_db
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: logistics_backend_prod
+    environment:
+      - DATABASE_URL=postgresql://ad_logistics:1111@db:5432/logistics_db
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: logistics_frontend_prod
+    ports:
+      - "80:80" # Deploy thực tế thường dùng cổng 80
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data_prod:
+    driver: local
