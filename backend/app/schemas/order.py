@@ -9,9 +9,16 @@ class OrderBase(BaseModel):
     destination: str
     status: str
 
-# Schema cho việc tạo mới
+# Schema tạo mới
 class OrderCreate(OrderBase):
     pass
+
+# Schema cập nhật
+class OrderUpdate(BaseModel):
+    customer_name: Optional[str] = None
+    origin: Optional[str] = None
+    destination: Optional[str] = None
+    status: Optional[str] = None
 
 # Schema chính, bao gồm cả id từ DB
 class Order(OrderBase):

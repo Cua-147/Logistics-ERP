@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,ConfigDict
 from typing import Optional
 
 # Schema cơ bản
@@ -10,7 +10,15 @@ class ShipmentBase(BaseModel):
     carrier: Optional[str] = None
     estDelivery: Optional[str] = None
 
-# Schema cho việc tạo mới
+# Schema cập nhật
+class ShipmentUpdate(BaseModel):
+    origin: Optional[str] = None
+    destination: Optional[str] = None
+    status: Optional[str] = None
+    carrier: Optional[str] = None
+    estDelivery: Optional[str] = None
+
+# Schema tạo mới
 class ShipmentCreate(ShipmentBase):
     pass
 
@@ -18,4 +26,4 @@ class ShipmentCreate(ShipmentBase):
 class Shipment(ShipmentBase):
     id: int
     class Config:
-        from_attributes = True
+         model_config = ConfigDict(from_attributes=True)
