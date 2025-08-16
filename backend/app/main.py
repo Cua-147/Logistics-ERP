@@ -3,13 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.api import api_router
 from db.session import engine, SessionLocal
-from models import shipment, order, vehicle # <-- Loại bỏ kpi
+from models import shipment, order, vehicle, kpi
 
 def init_db():
     # Tạo tất cả các bảng
     shipment.Base.metadata.create_all(bind=engine)
     order.Base.metadata.create_all(bind=engine)
     vehicle.Base.metadata.create_all(bind=engine)
+    kpi.Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
 
@@ -52,6 +53,19 @@ def init_db():
         db.add_all(vehicles_db_seed)
         db.commit()
         print("Thêm dữ liệu mẫu Vehicles thành công.")
+
+    # Seed data cho KPIs
+    if db.query(kpi.Kpi).count() == 0:
+        print("Database rỗng, đang thêm dữ liệu mẫu cho KPIs...")
+        kpi_db_seed = [
+            kpi.Kpi(title="Tổng Đơn Hàng", value="1,256", change="+12.5%", changeType="increase"),
+            kpi.Kpi(title="Đang Vận Chuyển", value="342", change="-2.1%", changeType="decrease"),
+            kpi.Kpi(title="Phương Tiện Sẵn Sàng", value="89", change="+2", changeType="increase"),
+            kpi.Kpi(title="Doanh Thu Tháng", value="1.2 Tỷ", change="+5.8%", changeType="increase"),
+        ]
+        db.add_all(kpi_db_seed)
+        db.commit()
+        print("Thêm dữ liệu mẫu KPIs thành công.")
 
     db.close()
 
