@@ -1,16 +1,36 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session
+from sqlalchemy import or_
 from models import order as order_model
 from schemas import order as order_schema
 
-# Hàm lấy đơn hàng theo ID
+# Hàm lấy thông tin đơn hàng theo ID
 def get_order(db: Session, order_id: int):
+    # Giả sử model Order có cột id là khóa chính
     return db.query(order_model.Order).filter(order_model.Order.id == order_id).first()
 
-# Hàm lấy danh sách đơn hàng
-def get_orders(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(order_model.Order).offset(skip).limit(limit).all()
+# Hàm lấy danh sách đơn hàng có phân trang và tìm kiếm
+def get_orders_paginated(db: Session, page: int = 1, size: int = 10, search: str = None):
+    query = db.query(order_model.Order)
+    
+    # Logic tìm kiếm (trên các cột order_id và customer_name)
+    if search:
+        search_term = f"%{search}%"
+        query = query.filter(
+            or_(
+                order_model.Order.order_id.ilike(search_term),
+                order_model.Order.customer_name.ilike(search_term)
+            )
+        )
 
-# Hàm tạo đơn hàng
+    total = query.count()
+    
+    skip = (page - 1) * size
+    data = query.order_by(order_model.Order.id).offset(skip).limit(size).all()
+    
+    return data, total
+
+# Hàm tạo mới đơn hàng
 def create_order(db: Session, order: order_schema.OrderCreate):
     db_order = order_model.Order(**order.dict())
     db.add(db_order)
