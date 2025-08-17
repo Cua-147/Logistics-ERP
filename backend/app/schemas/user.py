@@ -27,5 +27,6 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
+# Schema cho dữ liệu bên trong Token
 class TokenData(BaseModel):
-    email: Optional[str] = None
+    sub: Optional[int] = None

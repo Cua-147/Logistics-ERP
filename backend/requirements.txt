@@ -1,6 +1,10 @@
 fastapi
 uvicorn[standard]
 sqlalchemy
+python-multipart
+passlib
 psycopg2-binary
 python-dotenv
 pydantic[email]
+python-jose[cryptography]
+pydantic-settings
